@@ -228,23 +228,86 @@ A ready-made collection with checks on every request is in [`docs/postman/`](pos
 | `WatchHub-render.postman_environment.json` | `baseUrl` = `https://venkat-hml3.onrender.com` |
 | `WatchHub-vercel.postman_environment.json` | `baseUrl` = `https://venkat-mocha.vercel.app` |
 
-### Import
+### Postman online (web.postman.co): import by link
 
-1. In Postman, click **Import** and drop in all four files.
-2. Choose an environment in the top-right dropdown (for example **WatchHub vercel**).
+No download, terminal or API key needed. Anyone can do this in their own account, because the files are public on GitHub.
+
+1. **Sign in** at **https://web.postman.co** (a free account works). You land in **My Workspace**.
+2. **Import the collection:** click **Import** (top left), paste this link, press **Enter**, then click **Import**:
+   ```
+   https://raw.githubusercontent.com/Kirannz/VENKAT/main/docs/postman/WatchHub.postman_collection.json
+   ```
+   **WatchHub API** appears under **Collections**, with 5 folders and 20 requests.
+3. **Import the environments:** repeat step 2 with each of these links:
+   ```
+   https://raw.githubusercontent.com/Kirannz/VENKAT/main/docs/postman/WatchHub-vercel.postman_environment.json
+   https://raw.githubusercontent.com/Kirannz/VENKAT/main/docs/postman/WatchHub-render.postman_environment.json
+   ```
+   Skip `WatchHub-local` on the website, because Postman's cloud can't reach `localhost`. For local testing, install the **Postman Agent** (the web app offers the download) or use [Newman](#from-the-command-line-no-postman-app).
+4. **Choose an environment:** in the top-right dropdown that says **No environment**, pick **WatchHub vercel** or **WatchHub render**.
 
 ### Run everything
 
-Right-click **WatchHub API**, choose **Run collection**, then **Run**. Keep the default order, because later requests use values saved by earlier ones:
-- **Register: success** creates a new email each run and saves it as `{{email}}`. The duplicate-email check reuses it.
-- **Login: demo user** saves `{{token}}`. Every order request sends it as a Bearer token.
-- **Place order: success** saves `{{orderId}}`. **My orders** checks that the order appears.
+1. In the sidebar, open the **⋯** menu on **WatchHub API** and choose **Run collection**.
+2. Leave every request ticked and keep the default order, because later requests use values saved by earlier ones:
+   - **Register: success** creates a new email each run and saves it as `{{email}}`. The duplicate-email check reuses it.
+   - **Login: demo user** saves `{{token}}`. Every order request sends it as a Bearer token.
+   - **Place order: success** saves `{{orderId}}`. **My orders** checks that the order appears.
+3. Click **Run WatchHub API**. Expect **20 requests and 40 tests passed**.
 
-All 20 requests should pass on every environment.
+If the first request times out, Render was asleep. Wait a minute and click **Run Again**.
 
 ### Run one request by hand
 
-Run **Login: demo user** first so `{{token}}` is set, then any request in any order.
+1. Open **Auth → Login: demo user (saves token)** and click **Send**. The token is saved automatically.
+2. Open any other request (for example **Orders → Place order: success**) and click **Send**.
+3. See the response in the **Body** tab and the checks in **Test Results**. Edit the request's **Body** to try other values.
+
+If order requests return `401`, open the collection's **Variables** tab. If `token` is empty, send **Login: demo user** again.
+
+### Upload from the terminal (Postman API)
+
+This puts the same files into your online Postman account without using the website's Import button.
+
+1. In Postman, go to **Settings → API keys → Generate API Key**, and copy the key.
+2. Store it for this terminal session. It's hidden while you type and isn't saved:
+   ```bash
+   read -s "POSTMAN_API_KEY?Postman API key: "; export POSTMAN_API_KEY   # zsh; in bash: read -sp "Key: " POSTMAN_API_KEY
+   ```
+3. Upload the collection:
+   ```bash
+   node -e 'console.log(JSON.stringify({collection: require("./docs/postman/WatchHub.postman_collection.json")}))' |
+   curl -s -X POST https://api.getpostman.com/collections \
+     -H "X-Api-Key: $POSTMAN_API_KEY" -H "Content-Type: application/json" --data-binary @-
+   ```
+4. Upload the environments:
+   ```bash
+   for f in docs/postman/*.postman_environment.json; do
+     node -e 'const e=require(process.argv[1]); console.log(JSON.stringify({environment:{name:e.name,values:e.values}}))' "./$f" |
+     curl -s -X POST https://api.getpostman.com/environments \
+       -H "X-Api-Key: $POSTMAN_API_KEY" -H "Content-Type: application/json" --data-binary @-
+     echo
+   done
+   ```
+
+Both commands print the new `uid`. Notes:
+- **Specific workspace:** list workspaces with `curl -s https://api.getpostman.com/workspaces -H "X-Api-Key: $POSTMAN_API_KEY"`, then add `?workspace=<id>` to the end of the `/collections` and `/environments` URLs.
+- **Updating:** running step 3 again creates a duplicate. To replace the collection, send the same data with `curl -X PUT https://api.getpostman.com/collections/<uid>`.
+
+### Sharing with someone else
+
+Collections in **My Workspace** are private. If someone else opens your link, they get **"collection not found"**.
+
+- **Each person has their own copy (simplest):** they follow [Postman online](#postman-online-webpostmanco-import-by-link) in their own account.
+- **Everyone works on the same copy:**
+  1. Click **Workspaces → Create Workspace** and choose **Team** (free for up to 3 people) or **Public**.
+  2. Invite the others by email.
+  3. On **WatchHub API** and on each environment, open the **⋯** menu, choose **Move**, and pick the new workspace.
+  4. The others open that workspace in Postman.
+
+### Postman desktop app
+
+Click **Import** and drop in all four files from `docs/postman/`, or paste the links above. The desktop app can also run **WatchHub local** against `http://localhost:4000`.
 
 ### Every request in the collection
 
