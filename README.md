@@ -30,10 +30,19 @@ Render's free tier sleeps after 15 minutes idle. `.github/workflows/keep-alive.y
 
 ## API
 
-Interactive docs (Swagger UI): http://localhost:4000/api/docs. Raw OpenAPI spec: `/api/openapi.json`.
+Interactive docs (Swagger UI):
+
+| Where | Swagger URL |
+|---|---|
+| Live (backend on Render) | https://venkat-hml3.onrender.com/api/docs |
+| Live (via the Vercel site) | https://venkat-mocha.vercel.app/api/docs |
+| Local | http://localhost:4000/api/docs |
+
+Raw OpenAPI spec: `/api/openapi.json` on any of these. To try order endpoints, run **POST /auth/login**, copy the `token`, and paste it into **Authorize**.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
+| GET | `/api/health` | – | Server is up, returns `{ok: true}` |
 | POST | `/api/auth/register` | – | Create account `{name, email, password}`, returns `{token, user}` |
 | POST | `/api/auth/login` | – | Log in `{email, password}`, returns `{token, user}` |
 | GET | `/api/products?category=&q=` | – | List / filter / search watches |
