@@ -23,8 +23,8 @@ Demo login: `demo@watchhub.com` / `123456`
 - Check: `https://<service>.onrender.com/api/products` and `/api/docs`
 
 **Frontend on Vercel**
-- Root Directory: `frontend` (Vercel detects Vite: build `npm run build`, output `dist`)
-- Before deploying, set the Render URL in `frontend/vercel.json`. Vercel forwards `/api/*` there, so the browser never calls Render directly and CORS isn't needed.
+- Import the repo with Root Directory left as the repo root. `vercel.json` sets the build (`npm run build`) and the output (`frontend/dist`).
+- `vercel.json` forwards `/api/*` to the Render backend, so the browser never calls Render directly and CORS isn't needed.
 
 Render's free tier sleeps after 15 minutes idle. `.github/workflows/keep-alive.yml` pings `/api/health` every 14 minutes to prevent that; set a repo Actions variable `RENDER_URL` (Settings → Secrets and variables → Actions → Variables) to enable it. Because data is in memory, each restart also clears users, orders and logins. Use a database if that matters.
 
