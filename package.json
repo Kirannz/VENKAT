@@ -2,7 +2,10 @@
   "name": "watchhub",
   "private": true,
   "type": "module",
-  "workspaces": ["backend", "frontend"],
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
     "dev:api": "npm run dev -w backend",
     "dev:web": "npm run dev -w frontend",
@@ -15,5 +18,8 @@
   },
   "devDependencies": {
     "selenium-webdriver": "^4.33.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

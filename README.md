@@ -14,7 +14,23 @@ Production-style: `npm run build && npm start`, then open http://localhost:4000.
 
 Demo login: `demo@watchhub.com` / `123456`
 
+## Deploy
+
+**Backend on Render** (Web Service)
+- Root Directory: `backend`
+- Build Command: `npm install --omit=dev`
+- Start Command: `npm start`
+- Check: `https://<service>.onrender.com/api/products` and `/api/docs`
+
+**Frontend on Vercel**
+- Root Directory: `frontend` (Vercel detects Vite: build `npm run build`, output `dist`)
+- Before deploying, set the Render URL in `frontend/vercel.json`. Vercel forwards `/api/*` there, so the browser never calls Render directly and CORS isn't needed.
+
+Render's free tier sleeps after 15 minutes idle. `.github/workflows/keep-alive.yml` pings `/api/health` every 14 minutes to prevent that; set a repo Actions variable `RENDER_URL` (Settings → Secrets and variables → Actions → Variables) to enable it. Because data is in memory, each restart also clears users, orders and logins. Use a database if that matters.
+
 ## API
+
+Interactive docs (Swagger UI): http://localhost:4000/api/docs. Raw OpenAPI spec: `/api/openapi.json`.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -35,3 +51,5 @@ npm run test:integration   # real API over HTTP
 npm run test:e2e           # Selenium + Chrome through the full app (HEADLESS=0 to watch)
 npm test                   # all three
 ```
+
+API testing guide: [docs/API_TESTING.md](docs/API_TESTING.md)

@@ -1,9 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import express from "express";
+import swaggerUi from "swagger-ui-express";
 import { filterProducts, hashPassword, priceOrder, validateCustomer, validateRegistration, verifyPassword } from "./lib.js";
 
 const products = JSON.parse(fs.readFileSync(new URL("./products.json", import.meta.url)));
+const openapi = JSON.parse(fs.readFileSync(new URL("./openapi.json", import.meta.url)));
 
 // ponytail: in-memory store, resets on restart. Swap for a database when data must survive restarts.
 export function createApp({ staticDir } = {}) {
@@ -45,6 +47,8 @@ export function createApp({ staticDir } = {}) {
         res.json(startSession(user));
     });
 
+    app.get("/api/health", (req, res) => res.json({ ok: true }));
+
     app.get("/api/products", (req, res) => res.json(filterProducts(products, req.query)));
 
     app.get("/api/products/:id", (req, res) => {
@@ -70,6 +74,9 @@ export function createApp({ staticDir } = {}) {
     });
 
     app.get("/api/orders", requireAuth, (req, res) => res.json(orders.filter(o => o.email === req.user.email)));
+
+    app.get("/api/openapi.json", (req, res) => res.json(openapi));
+    app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openapi, { customSiteTitle: "WatchHub API" }));
 
     app.use("/api", (req, res) => res.status(404).json({ error: "Not found." }));
     if (staticDir && fs.existsSync(staticDir)) app.use(express.static(staticDir));

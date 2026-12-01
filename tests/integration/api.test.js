@@ -121,3 +121,32 @@ describe("orders API", () => {
         assert.deepEqual(data, []);
     });
 });
+
+describe("swagger docs", () => {
+    it("serves the OpenAPI spec and the Swagger UI page", async () => {
+        const spec = await call("/openapi.json");
+        assert.equal(spec.status, 200);
+        assert.equal(spec.data.openapi, "3.0.3");
+        const page = await fetch(base + "/docs/");
+        assert.equal(page.status, 200);
+        assert.match(await page.text(), /swagger-ui/);
+    });
+
+    it("documents every API route the app exposes", async () => {
+        const { data: spec } = await call("/openapi.json");
+        const routes = createApp().router.stack
+            .filter(l => l.route && l.route.path !== "/api/openapi.json")
+            .flatMap(l => Object.keys(l.route.methods).map(m => [m, l.route.path.replace(/^\/api/, "").replace(/:(\w+)/g, "{$1}")]));
+        for (const [method, path] of routes) {
+            assert.ok(spec.paths[path]?.[method], `${method.toUpperCase()} ${path} is missing from openapi.json`);
+        }
+    });
+});
+
+describe("health", () => {
+    it("reports the server is up", async () => {
+        const { status, data } = await call("/health");
+        assert.equal(status, 200);
+        assert.deepEqual(data, { ok: true });
+    });
+});
