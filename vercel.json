@@ -2,6 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
   "rewrites": [
+    { "source": "/api/:path*/", "destination": "https://venkat-hml3.onrender.com/api/:path*/" },
     { "source": "/api/:path*", "destination": "https://venkat-hml3.onrender.com/api/:path*" }
   ]
 }

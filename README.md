@@ -48,7 +48,8 @@ Data is kept in memory and resets when the server restarts. Passwords are hashed
 ```bash
 npm run test:unit          # pure logic: validation, pricing, password hashing, cart helpers
 npm run test:integration   # real API over HTTP
-npm run test:e2e           # Selenium + Chrome through the full app (HEADLESS=0 to watch)
+npm run test:e2e           # Selenium: every endpoint + UI flows (HEADLESS=0 to watch)
+BASE_URL=https://venkat-mocha.vercel.app npm run test:e2e:live   # Selenium against the deployed site
 npm test                   # all three
 ```
 

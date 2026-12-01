@@ -1,33 +1,18 @@
-// Selenium end-to-end tests. Starts the backend (which serves the built React app)
-// and drives Chrome through real user flows. Run `npm run build` first (npm run test:e2e does it).
-// Set HEADLESS=0 to watch the browser.
+// Selenium end-to-end tests: real user flows through the React app.
+// Locally: `npm run test:e2e` (builds the app, starts the backend).
+// Against a deployed site: BASE_URL=https://venkat-mocha.vercel.app npm run test:e2e:live
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { Builder, By, until } from "selenium-webdriver";
-import chrome from "selenium-webdriver/chrome.js";
+import { By, start, TIMEOUT, until } from "./setup.js";
 
-const PORT = 4173;
-const URL = `http://localhost:${PORT}/`;
-const TIMEOUT = 10000;
-
-let server, driver;
+let app, driver, URL;
 
 before(async () => {
-    server = spawn(process.execPath, ["backend/src/server.js"], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
-    for (let i = 0; i < 50; i++) {
-        try { if ((await fetch(URL)).ok) break; } catch { /* not up yet */ }
-        await new Promise(r => setTimeout(r, 200));
-    }
-    const options = new chrome.Options().addArguments("--window-size=1400,1000");
-    if (process.env.HEADLESS !== "0") options.addArguments("--headless=new");
-    driver = await new Builder().forBrowser("chrome").setChromeOptions(options).build();
+    app = await start(4173);
+    ({ driver, url: URL } = app);
 });
 
-after(async () => {
-    await driver?.quit();
-    server?.kill();
-});
+after(() => app?.stop());
 
 beforeEach(async () => {
     await driver.get(URL);
@@ -124,9 +109,15 @@ describe("browsing", () => {
     it("filters by category from the nav bar", async () => {
         await click('.nav-links button[data-category="Smart"]');
         await waitForText("#collectionTitle", "Smart Watches");
-        const badges = await driver.findElements(By.css(".category-badge"));
-        assert.ok(badges.length > 0);
-        for (const b of badges) assert.equal(await b.getText(), "Smart");
+        // The title updates instantly; the filtered products arrive with the API response.
+        await driver.wait(async () => {
+            try {
+                const badges = await Promise.all((await driver.findElements(By.css(".category-badge"))).map(b => b.getText()));
+                return badges.length > 0 && badges.every(b => b === "Smart");
+            } catch {
+                return false; // grid re-rendered mid-read
+            }
+        }, TIMEOUT, "products never filtered to Smart");
     });
 
     it("searches by name", async () => {
