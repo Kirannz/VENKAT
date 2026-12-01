@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WatchHub | Premium Watches</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ================= LOGIN PAGE ================= -->
+
+<section id="loginPage" class="login-page">
+
+    <div class="login-image">
+        <div class="login-overlay">
+            <h1>WATCHHUB</h1>
+            <p>TIMELESS STYLE. PERFECT TIME.</p>
+        </div>
+    </div>
+
+    <div class="login-container">
+
+        <div class="login-card">
+
+            <div class="brand-logo">
+                WATCH<span>HUB</span>
+            </div>
+
+            <h2>Welcome Back</h2>
+
+            <p class="login-subtitle">
+                Login to explore our premium watch collection
+            </p>
+
+            <form id="loginForm">
+
+                <label for="loginEmail">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label for="loginPassword">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <div id="loginError" class="error"></div>
+
+                <button
+                    type="submit"
+                    id="loginButton"
+                    class="gold-button"
+                >
+                    LOGIN
+                </button>
+
+            </form>
+
+            <div class="demo-box">
+                <strong>Demo Login</strong>
+                <br>
+                Email: demo@watchhub.com
+                <br>
+                Password: 123456
+            </div>
+
+            <p class="account-text">
+                Don't have an account?
+                <button id="showRegister">
+                    Create Account
+                </button>
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= REGISTER PAGE ================= -->
+
+<section id="registerPage" class="login-page hidden">
+
+    <div class="login-image register-image">
+
+        <div class="login-overlay">
+            <h1>JOIN WATCHHUB</h1>
+            <p>DISCOVER YOUR PERFECT TIMEPIECE</p>
+        </div>
+
+    </div>
+
+    <div class="login-container">
+
+        <div class="login-card">
+
+            <div class="brand-logo">
+                WATCH<span>HUB</span>
+            </div>
+
+            <h2>Create Account</h2>
+
+            <p class="login-subtitle">
+                Become a member of WatchHub
+            </p>
+
+            <form id="registerForm">
+
+                <label for="registerName">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="registerName"
+                    placeholder="Enter your name"
+                    required
+                >
+
+                <label for="registerEmail">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="registerEmail"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label for="registerPassword">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="registerPassword"
+                    placeholder="Minimum 6 characters"
+                    minlength="6"
+                    required
+                >
+
+                <div id="registerMessage"></div>
+
+                <button
+                    type="submit"
+                    class="gold-button"
+                >
+                    CREATE ACCOUNT
+                </button>
+
+            </form>
+
+            <p class="account-text">
+                Already have an account?
+
+                <button id="showLogin">
+                    Login
+                </button>
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= MAIN WEBSITE ================= -->
+
+<div id="mainWebsite" class="hidden">
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            WATCH<span>HUB</span>
+        </div>
+
+        <div class="nav-links">
+
+            <button data-category="all">
+                Home
+            </button>
+
+            <button data-category="Men">
+                Men
+            </button>
+
+            <button data-category="Women">
+                Women
+            </button>
+
+            <button data-category="Smart">
+                Smart
+            </button>
+
+            <button data-category="Sports">
+                Sports
+            </button>
+
+            <button data-category="Luxury">
+                Luxury
+            </button>
+
+        </div>
+
+        <div class="nav-right">
+
+            <div class="search-container">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search watches..."
+                >
+
+                <button id="searchButton">
+                    🔍
+                </button>
+
+            </div>
+
+            <button
+                id="cartButton"
+                class="cart-button"
+            >
+                🛒
+                <span id="cartCount">0</span>
+            </button>
+
+            <span id="userName" class="user-name"></span>
+
+            <button
+                id="logoutButton"
+                class="logout-button"
+            >
+                Logout
+            </button>
+
+        </div>
+
+    </nav>
+
+
+    <!-- ================= HERO ================= -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <p class="hero-small">
+                THE ART OF TIME
+            </p>
+
+            <h1>
+                TIMELESS
+                <br>
+                <span>ELEGANCE</span>
+            </h1>
+
+            <p>
+                Discover premium watches designed for
+                those who appreciate precision, style
+                and sophistication.
+            </p>
+
+            <button
+                id="exploreButton"
+                class="gold-button hero-button"
+            >
+                EXPLORE COLLECTION
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= CATEGORY SECTION ================= -->
+
+    <section class="categories">
+
+        <div class="section-title">
+
+            <p>SHOP BY CATEGORY</p>
+
+            <h2>
+                Find Your Perfect Watch
+            </h2>
+
+        </div>
+
+        <div class="category-grid">
+
+            <div
+                class="category-card"
+                data-category="Men"
+            >
+                <img
+                    src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=800"
+                    alt="Men Watches"
+                >
+
+                <div>
+                    <h3>Men</h3>
+                    <span>Explore Collection →</span>
+                </div>
+            </div>
+
+
+            <div
+                class="category-card"
+                data-category="Women"
+            >
+                <img
+                    src="https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=800"
+                    alt="Women Watches"
+                >
+
+                <div>
+                    <h3>Women</h3>
+                    <span>Explore Collection →</span>
+                </div>
+            </div>
+
+
+            <div
+                class="category-card"
+                data-category="Smart"
+            >
+                <img
+                    src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=800"
+                    alt="Smart Watches"
+                >
+
+                <div>
+                    <h3>Smart</h3>
+                    <span>Explore Collection →</span>
+                </div>
+            </div>
+
+
+            <div
+                class="category-card"
+                data-category="Sports"
+            >
+                <img
+                    src="https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?w=800"
+                    alt="Sports Watches"
+                >
+
+                <div>
+                    <h3>Sports</h3>
+                    <span>Explore Collection →</span>
+                </div>
+            </div>
+
+
+            <div
+                class="category-card"
+                data-category="Luxury"
+            >
+                <img
+                    src="https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=800"
+                    alt="Luxury Watches"
+                >
+
+                <div>
+                    <h3>Luxury</h3>
+                    <span>Explore Collection →</span>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= PRODUCTS ================= -->
+
+    <section
+        id="productsSection"
+        class="products-section"
+    >
+
+        <div class="section-title">
+
+            <p>OUR COLLECTION</p>
+
+            <h2 id="collectionTitle">
+                Featured Watches
+            </h2>
+
+            <span id="productResultText">
+                Premium timepieces for every occasion
+            </span>
+
+        </div>
+
+        <div
+            id="productGrid"
+            class="product-grid"
+        ></div>
+
+    </section>
+
+
+    <!-- ================= ABOUT ================= -->
+
+    <section class="about-section">
+
+        <div>
+
+            <p class="gold-text">
+                WHY WATCHHUB
+            </p>
+
+            <h2>
+                More Than A Watch.
+                <br>
+                It's Your Identity.
+            </h2>
+
+            <p>
+                At WatchHub, we bring together carefully
+                selected timepieces combining craftsmanship,
+                modern technology and timeless design.
+            </p>
+
+        </div>
+
+        <div class="features">
+
+            <div>
+                <strong>01</strong>
+                <h3>Premium Quality</h3>
+                <p>Carefully selected watches.</p>
+            </div>
+
+            <div>
+                <strong>02</strong>
+                <h3>Secure Shopping</h3>
+                <p>Simple and reliable checkout.</p>
+            </div>
+
+            <div>
+                <strong>03</strong>
+                <h3>Fast Delivery</h3>
+                <p>Reliable delivery service.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <div class="footer-logo">
+            WATCH<span>HUB</span>
+        </div>
+
+        <p>
+            Timeless watches for modern lifestyles.
+        </p>
+
+        <p>
+            © 2026 WatchHub. All Rights Reserved.
+        </p>
+
+    </footer>
+
+</div>
+
+
+<!-- ================= CART PANEL ================= -->
+
+<div
+    id="cartOverlay"
+    class="overlay hidden"
+>
+
+    <div class="cart-panel">
+
+        <div class="cart-header">
+
+            <h2>
+                Shopping Cart
+            </h2>
+
+            <button id="closeCart">
+                ✕
+            </button>
+
+        </div>
+
+        <div id="cartItems"></div>
+
+        <div class="cart-summary">
+
+            <div>
+                <span>Subtotal</span>
+                <strong id="cartSubtotal">
+                    ₹0
+                </strong>
+            </div>
+
+            <div>
+                <span>Delivery</span>
+                <strong>
+                    ₹99
+                </strong>
+            </div>
+
+            <hr>
+
+            <div class="cart-total">
+                <span>Total</span>
+                <strong id="cartTotal">
+                    ₹0
+                </strong>
+            </div>
+
+            <button
+                id="checkoutButton"
+                class="gold-button full-button"
+            >
+                PROCEED TO CHECKOUT
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= PRODUCT DETAILS ================= -->
+
+<div
+    id="productModal"
+    class="overlay hidden"
+>
+
+    <div class="product-modal">
+
+        <button
+            id="closeProduct"
+            class="modal-close"
+        >
+            ✕
+        </button>
+
+        <img
+            id="modalImage"
+            src=""
+            alt="Watch"
+        >
+
+        <div class="modal-info">
+
+            <p
+                id="modalBrand"
+                class="gold-text"
+            ></p>
+
+            <h2 id="modalName"></h2>
+
+            <div
+                id="modalRating"
+                class="rating"
+            ></div>
+
+            <h3 id="modalPrice"></h3>
+
+            <p id="modalDescription"></p>
+
+            <div class="specification">
+                <strong>Specifications</strong>
+                <p id="modalSpecs"></p>
+            </div>
+
+            <p class="stock">
+                ✓ In Stock
+            </p>
+
+            <button
+                id="modalAddCart"
+                class="gold-button full-button"
+            >
+                ADD TO CART
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= CHECKOUT ================= -->
+
+<div
+    id="checkoutOverlay"
+    class="overlay hidden"
+>
+
+    <div class="checkout-panel">
+
+        <button
+            id="closeCheckout"
+            class="modal-close"
+        >
+            ✕
+        </button>
+
+        <h2>
+            Checkout
+        </h2>
+
+        <p class="checkout-subtitle">
+            Complete your order details
+        </p>
+
+        <form id="checkoutForm">
+
+            <label>
+                Full Name
+            </label>
+
+            <input
+                id="checkoutName"
+                type="text"
+                required
+            >
+
+            <label>
+                Phone Number
+            </label>
+
+            <input
+                id="checkoutPhone"
+                type="tel"
+                pattern="[0-9]{10}"
+                placeholder="10 digit number"
+                required
+            >
+
+            <label>
+                Address
+            </label>
+
+            <textarea
+                id="checkoutAddress"
+                required
+            ></textarea>
+
+            <div class="two-fields">
+
+                <div>
+
+                    <label>
+                        City
+                    </label>
+
+                    <input
+                        id="checkoutCity"
+                        required
+                    >
+
+                </div>
+
+                <div>
+
+                    <label>
+                        Pincode
+                    </label>
+
+                    <input
+                        id="checkoutPincode"
+                        pattern="[0-9]{6}"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+            <label>
+                Payment Method
+            </label>
+
+            <select id="paymentMethod" required>
+
+                <option value="">
+                    Select Payment Method
+                </option>
+
+                <option>
+                    Cash on Delivery
+                </option>
+
+                <option>
+                    Credit / Debit Card
+                </option>
+
+                <option>
+                    UPI
+                </option>
+
+            </select>
+
+            <div
+                id="checkoutError"
+                class="error"
+            ></div>
+
+            <button
+                type="submit"
+                id="placeOrderButton"
+                class="gold-button full-button"
+            >
+                PLACE ORDER
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- ================= ORDER SUCCESS ================= -->
+
+<div
+    id="successOverlay"
+    class="overlay hidden"
+>
+
+    <div class="success-panel">
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h2>
+            Order Confirmed!
+        </h2>
+
+        <p>
+            Thank you for shopping with WatchHub.
+        </p>
+
+        <div class="order-id">
+
+            Order ID:
+            <strong id="orderId"></strong>
+
+        </div>
+
+        <button
+            id="continueShopping"
+            class="gold-button"
+        >
+            CONTINUE SHOPPING
+        </button>
+
+    </div>
+
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
