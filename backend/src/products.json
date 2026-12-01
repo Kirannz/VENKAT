@@ -1,0 +1,134 @@
+[
+  {
+    "id": 1,
+    "name": "Classic Chronograph X1",
+    "brand": "WatchHub",
+    "category": "Men",
+    "price": 8999,
+    "rating": 4.7,
+    "image": "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=900",
+    "description": "A sophisticated stainless-steel chronograph designed for everyday elegance.",
+    "specs": "Quartz Movement • Stainless Steel • 50m Water Resistant"
+  },
+  {
+    "id": 2,
+    "name": "Royal Silver Classic",
+    "brand": "TimeCraft",
+    "category": "Men",
+    "price": 7499,
+    "rating": 4.6,
+    "image": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=900",
+    "description": "Elegant silver-tone watch with a premium dial and comfortable bracelet.",
+    "specs": "Quartz Movement • Stainless Steel • Mineral Glass"
+  },
+  {
+    "id": 3,
+    "name": "Executive Black",
+    "brand": "Monarch",
+    "category": "Men",
+    "price": 9999,
+    "rating": 4.8,
+    "image": "https://images.unsplash.com/photo-1539874754764-5a96559165b0?w=900",
+    "description": "A bold black timepiece designed for professional and formal occasions.",
+    "specs": "Automatic Movement • Sapphire Crystal • 100m Water Resistant"
+  },
+  {
+    "id": 4,
+    "name": "Rose Elegance",
+    "brand": "Luna",
+    "category": "Women",
+    "price": 6299,
+    "rating": 4.8,
+    "image": "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=900",
+    "description": "A refined rose-gold watch created for a stylish and elegant look.",
+    "specs": "Quartz Movement • Rose Gold Finish • 30m Water Resistant"
+  },
+  {
+    "id": 5,
+    "name": "Pearl Classic",
+    "brand": "Aurelia",
+    "category": "Women",
+    "price": 5499,
+    "rating": 4.5,
+    "image": "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?w=900",
+    "description": "Minimal pearl dial with a slim case for timeless everyday style.",
+    "specs": "Quartz Movement • Leather Strap • Mineral Glass"
+  },
+  {
+    "id": 6,
+    "name": "Elegant Gold",
+    "brand": "Luna",
+    "category": "Women",
+    "price": 6999,
+    "rating": 4.7,
+    "image": "https://images.unsplash.com/photo-1450297350677-623de575f31c?w=900",
+    "description": "Beautiful gold-tone watch combining elegance with contemporary design.",
+    "specs": "Quartz Movement • Gold Finish • 30m Water Resistant"
+  },
+  {
+    "id": 7,
+    "name": "Smart Pro Max",
+    "brand": "TechTime",
+    "category": "Smart",
+    "price": 12999,
+    "rating": 4.9,
+    "image": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=900",
+    "description": "Advanced smartwatch with fitness tracking and smart notifications.",
+    "specs": "AMOLED Display • GPS • Heart Rate • Bluetooth"
+  },
+  {
+    "id": 8,
+    "name": "Smart Active S5",
+    "brand": "Pulse",
+    "category": "Smart",
+    "price": 9999,
+    "rating": 4.7,
+    "image": "https://images.unsplash.com/photo-1551816230-ef5deaed4a26?w=900",
+    "description": "Modern smartwatch built for productivity, fitness and daily activity.",
+    "specs": "AMOLED Display • GPS • Sleep Tracking • Bluetooth"
+  },
+  {
+    "id": 9,
+    "name": "Sport Runner Pro",
+    "brand": "Velocity",
+    "category": "Sports",
+    "price": 6799,
+    "rating": 4.6,
+    "image": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=900",
+    "description": "Durable sports watch designed for runners and active lifestyles.",
+    "specs": "Digital Display • Shock Resistant • 100m Water Resistant"
+  },
+  {
+    "id": 10,
+    "name": "Adventure XT",
+    "brand": "Explorer",
+    "category": "Sports",
+    "price": 8299,
+    "rating": 4.8,
+    "image": "https://images.unsplash.com/photo-1434056886845-dac89ffe9b56?w=900",
+    "description": "Rugged outdoor watch designed for adventure and demanding activities.",
+    "specs": "Digital Display • Shock Resistant • 100m Water Resistant"
+  },
+  {
+    "id": 11,
+    "name": "Prestige Gold",
+    "brand": "RoyalTime",
+    "category": "Luxury",
+    "price": 24999,
+    "rating": 4.9,
+    "image": "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=900",
+    "description": "Premium luxury timepiece featuring an elegant gold finish and refined details.",
+    "specs": "Automatic Movement • Sapphire Crystal • Stainless Steel"
+  },
+  {
+    "id": 12,
+    "name": "Imperial Black",
+    "brand": "RoyalTime",
+    "category": "Luxury",
+    "price": 31999,
+    "rating": 5,
+    "image": "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=900",
+    "description": "A sophisticated executive watch designed for premium occasions.",
+    "specs": "Automatic Movement • Sapphire Crystal • 100m Water Resistant"
+  }
+]
