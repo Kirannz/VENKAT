@@ -318,6 +318,15 @@ HEADLESS=0 npm run test:e2e                                                   # 
 node --test --test-name-pattern="POST /api/orders" tests/e2e/api.e2e.test.js  # one endpoint only (local)
 ```
 
+**Windows PowerShell** doesn't support `NAME=value command`. Set the variables first:
+
+```powershell
+npm run test:e2e                                                                                  # local
+$env:BASE_URL="https://venkat-mocha.vercel.app"; npm run test:e2e:live                            # deployed site
+$env:HEADLESS="0"; $env:BASE_URL="https://venkat-mocha.vercel.app"; node --test tests/e2e/shop.e2e.test.js   # watch the UI tests
+Remove-Item Env:HEADLESS, Env:BASE_URL                                                            # back to defaults
+```
+
 Live runs wait up to 60 seconds per step in case Render is waking up. They create real orders on the server, which disappear when Render restarts.
 
 ### Endpoint → Selenium tests
