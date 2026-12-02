@@ -5,13 +5,10 @@ export class ApiError extends Error {
     }
 }
 
-async function request(path, { token, body } = {}) {
+async function request(path, { body } = {}) {
     const res = await fetch("/api" + path, {
         method: body ? "POST" : "GET",
-        headers: {
-            ...(body && { "Content-Type": "application/json" }),
-            ...(token && { Authorization: "Bearer " + token }),
-        },
+        headers: body ? { "Content-Type": "application/json" } : {},
         body: body && JSON.stringify(body),
     });
     const data = await res.json().catch(() => ({}));
@@ -20,8 +17,6 @@ async function request(path, { token, body } = {}) {
 }
 
 export const api = {
-    login: (email, password) => request("/auth/login", { body: { email, password } }),
-    register: (name, email, password) => request("/auth/register", { body: { name, email, password } }),
     products: (category, q) => request("/products?" + new URLSearchParams({ category, q })),
-    placeOrder: (token, items, customer) => request("/orders", { token, body: { items, customer } }),
+    placeOrder: (items, customer) => request("/orders", { body: { items, customer } }),
 };

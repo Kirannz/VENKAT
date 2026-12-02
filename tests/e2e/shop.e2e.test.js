@@ -43,10 +43,7 @@ const textOf = async css => (await find(css)).getText();
 const waitForText = (css, expected) =>
     driver.wait(async () => (await textOf(css)).includes(expected), TIMEOUT, `"${css}" never contained "${expected}"`);
 
-async function loginAsDemo() {
-    await type("#loginEmail", "demo@watchhub.com");
-    await type("#loginPassword", "123456");
-    await click("#loginButton");
+async function waitForProducts() {
     await find("#mainWebsite");
     await driver.wait(async () => (await driver.findElements(By.css(".product-card"))).length > 0, TIMEOUT);
 }
@@ -55,52 +52,23 @@ const cardFor = name => `.product-card[data-product-id="${name}"]`;
 
 // ---------- tests ----------
 
-describe("authentication", () => {
-    it("shows the login page to a signed-out visitor", async () => {
-        assert.equal(await textOf("#loginPage h2"), "Welcome Back");
+describe("landing", () => {
+    it("opens straight into the shop, no login", async () => {
+        await waitForProducts();
+        assert.equal((await driver.findElements(By.css("#loginPage"))).length, 0);
     });
 
-    it("shows an error for a wrong password", async () => {
-        await type("#loginEmail", "demo@watchhub.com");
-        await type("#loginPassword", "wrong-password");
-        await click("#loginButton");
-        await waitForText("#loginError", "Invalid email or password.");
-    });
-
-    it("logs in with the demo account", async () => {
-        await loginAsDemo();
-        await waitForText("#userName", "Hi, Demo User");
-    });
-
-    it("registers a new account and lands in the shop", async () => {
-        await click("#showRegister");
-        await type("#registerName", "Selenium User");
-        await type("#registerEmail", `user${Date.now()}@example.com`);
-        await type("#registerPassword", "pass123");
-        await click("#registerButton");
-        await waitForText("#userName", "Hi, Selenium User");
-    });
-
-    it("rejects a short password on registration", async () => {
-        await click("#showRegister");
-        await type("#registerName", "Short");
-        await type("#registerEmail", `short${Date.now()}@example.com`);
-        await type("#registerPassword", "123");
-        await click("#registerButton");
-        await waitForText("#registerError", "at least 6 characters");
-    });
-
-    it("keeps the session after a page refresh, and logs out", async () => {
-        await loginAsDemo();
+    it("keeps the cart after a page refresh", async () => {
+        await waitForProducts();
+        await click(`${cardFor(1)} .add-cart`);
+        await waitForText("#cartCount", "1");
         await driver.navigate().refresh();
-        await waitForText("#userName", "Hi, Demo User");
-        await click("#logoutButton");
-        await find("#loginPage");
+        await waitForText("#cartCount", "1");
     });
 });
 
 describe("browsing", () => {
-    beforeEach(loginAsDemo);
+    beforeEach(waitForProducts);
 
     it("lists all 12 watches", async () => {
         await waitForText("#productResultText", "12 watches available");
@@ -149,7 +117,7 @@ describe("browsing", () => {
 });
 
 describe("cart and checkout", () => {
-    beforeEach(loginAsDemo);
+    beforeEach(waitForProducts);
 
     it("updates quantities and totals in the cart", async () => {
         await click(`${cardFor(1)} .add-cart`);

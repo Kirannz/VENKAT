@@ -2,6 +2,8 @@
 
 How to test every WatchHub API endpoint with `curl`, Swagger UI, Postman and Selenium, locally or against the deployed site.
 
+**No login, no token.** Every endpoint is open: just send the request.
+
 ## Base URLs
 
 | Where | Base URL | API root | Swagger |
@@ -14,17 +16,15 @@ Render's free tier can sleep. If the first request takes about a minute, that's 
 
 ## Endpoints at a glance
 
-| # | Method | Path | Auth | Purpose |
-|---|---|---|---|---|
-| 1 | GET | `/api/health` | – | Server is up |
-| 2 | POST | `/api/auth/register` | – | Create account, returns token |
-| 3 | POST | `/api/auth/login` | – | Log in, returns token |
-| 4 | GET | `/api/products?category=&q=` | – | List, filter, search |
-| 5 | GET | `/api/products/:id` | – | One product |
-| 6 | POST | `/api/orders` | Bearer | Place order |
-| 7 | GET | `/api/orders` | Bearer | My orders |
-| 8 | GET | `/api/openapi.json` | – | OpenAPI spec |
-| 9 | GET | `/api/docs` | – | Swagger UI |
+| # | Method | Path | Purpose |
+|---|---|---|---|
+| 1 | GET | `/api/health` | Server is up |
+| 2 | GET | `/api/products?category=&q=` | List, filter, search |
+| 3 | GET | `/api/products/:id` | One product |
+| 4 | POST | `/api/orders` | Place order |
+| 5 | GET | `/api/orders` | All orders |
+| 6 | GET | `/api/openapi.json` | OpenAPI spec |
+| 7 | GET | `/api/docs` | Swagger UI |
 
 ## Setup (curl)
 
@@ -43,63 +43,19 @@ B=http://localhost:4000/api                 # local
 
 All responses are JSON. Errors always look like `{"error": "<message>"}`.
 
-> Data lives in memory. Restarting the server wipes registered users, orders and login tokens. The demo user `demo@watchhub.com` / `123456` always exists.
-
-## Getting a token
-
-`/api/orders` needs a token. Log in once and keep it in a variable:
-
-```bash
-TOKEN=$(curl -s -X POST $B/auth/login -H 'Content-Type: application/json' \
-  -d '{"email":"demo@watchhub.com","password":"123456"}' \
-  | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
-echo $TOKEN
-```
+> Data lives in memory. Restarting the server wipes all orders.
 
 Tip: add `-w '\n[HTTP %{http_code}]\n'` to any `curl` below to see the status code.
 
 ---
 
-## 0. Health: `GET /api/health`
+## 1. Health: `GET /api/health`
 
 ```bash
 curl -s $B/health     # 200 {"ok":true}
 ```
 
-## 1. Register: `POST /api/auth/register`
-
-Body: `{ name, email, password }`. Email is stored lowercase. Password needs at least 6 characters.
-
-```bash
-curl -s -X POST $B/auth/register -H 'Content-Type: application/json' \
-  -d '{"name":"Asha","email":"asha@example.com","password":"pass123"}'
-```
-
-| Case | Input | Status | Response |
-|---|---|---|---|
-| Success | valid body | `201` | `{"token":"…","user":{"name":"Asha","email":"asha@example.com"}}` |
-| Email already used | same email again | `409` | `An account with this email already exists.` |
-| Missing name | `"name":" "` | `400` | `Name is required.` |
-| Bad email | `"email":"bad"` | `400` | `A valid email is required.` |
-| Short password | `"password":"123"` | `400` | `Password must contain at least 6 characters.` |
-
-## 2. Login: `POST /api/auth/login`
-
-Body: `{ email, password }`. Email is case-insensitive.
-
-```bash
-curl -s -X POST $B/auth/login -H 'Content-Type: application/json' \
-  -d '{"email":"demo@watchhub.com","password":"123456"}'
-```
-
-| Case | Status | Response |
-|---|---|---|
-| Correct credentials | `200` | `{"token":"…","user":{"name":"Demo User","email":"demo@watchhub.com"}}` |
-| Wrong password or unknown email | `401` | `Invalid email or password.` |
-
-The response never includes the password or its hash.
-
-## 3. List products: `GET /api/products`
+## 2. List products: `GET /api/products`
 
 Optional query parameters:
 - `category`: `all`, `Men`, `Women`, `Smart`, `Sports` or `Luxury`.
@@ -126,7 +82,7 @@ Product shape:
   "price": 8999, "rating": 4.7, "image": "https://…", "description": "…", "specs": "…" }
 ```
 
-## 4. Get one product: `GET /api/products/:id`
+## 3. Get one product: `GET /api/products/:id`
 
 ```bash
 curl -s $B/products/1
@@ -138,9 +94,7 @@ curl -s $B/products/999
 | Existing id | `200` | The product object |
 | Unknown id | `404` | `Product not found.` |
 
-## 5. Place an order: `POST /api/orders` (login required)
-
-Header: `Authorization: Bearer $TOKEN`
+## 4. Place an order: `POST /api/orders`
 
 Body:
 - `items`: an array of `{ id, quantity }`. Quantity must be a whole number from 1 to 99.
@@ -151,8 +105,7 @@ Body:
   - `payment`: one of `Cash on Delivery`, `Credit / Debit Card` or `UPI`.
 
 ```bash
-curl -s -X POST $B/orders \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+curl -s -X POST $B/orders -H 'Content-Type: application/json' \
   -d '{
     "items": [{"id": 1, "quantity": 2}],
     "customer": {"name":"Asha Rao","phone":"9876543210","address":"12 MG Road",
@@ -165,7 +118,6 @@ Success (`201`):
 ```json
 {
   "orderId": "WH1AB89DDD",
-  "email": "demo@watchhub.com",
   "customer": { "...": "as sent" },
   "lines": [{ "id": 1, "name": "Classic Chronograph X1", "price": 8999, "quantity": 2 }],
   "subtotal": 17998,
@@ -177,8 +129,6 @@ Success (`201`):
 
 | Case | Change from the valid request | Status | Response |
 |---|---|---|---|
-| No token | drop the `Authorization` header | `401` | `Please log in again.` |
-| Bad or expired token | `Bearer abc` | `401` | `Please log in again.` |
 | Bad phone | `"phone":"123"` | `400` | `Please enter a valid 10-digit phone number.` |
 | Bad pincode | `"pincode":"56A001"` | `400` | `Please enter a valid 6-digit pincode.` |
 | Bad payment | `"payment":"Bitcoin"` | `400` | `Please select a payment method.` |
@@ -187,19 +137,17 @@ Success (`201`):
 | Bad quantity | `"quantity":0` or `1.5` | `400` | `Invalid quantity.` |
 | Price tampering | `{"id":1,"quantity":2,"price":1}` | `201` | `total` is still `18097`, because the server ignores client prices |
 
-## 6. My orders: `GET /api/orders` (login required)
+## 5. List orders: `GET /api/orders`
 
 ```bash
-curl -s $B/orders -H "Authorization: Bearer $TOKEN"
+curl -s $B/orders
 ```
 
 | Case | Status | Expect |
 |---|---|---|
-| Logged in | `200` | Array of this user's orders only |
-| New user with no orders | `200` | `[]` |
-| No token | `401` | `Please log in again.` |
+| Any time | `200` | Array of every order placed since the server started (`[]` after a restart) |
 
-## 7. Unknown route
+## 6. Unknown route
 
 ```bash
 curl -s $B/nope     # 404 {"error":"Not found."}
@@ -211,9 +159,7 @@ curl -s $B/nope     # 404 {"error":"Not found."}
 
 Open `/api/docs` on any base URL above, for example https://venkat-mocha.vercel.app/api/docs.
 
-1. Open **POST /auth/login**, click **Try it out**, then **Execute**. The demo credentials are pre-filled.
-2. Copy the `token` from the response, click **Authorize** (top right) and paste it.
-3. Every endpoint, including the order endpoints, can now be run from the page.
+Open any endpoint, click **Try it out**, then **Execute**. Example bodies are pre-filled. No **Authorize** step is needed.
 
 The spec lives in [`backend/src/openapi.json`](../backend/src/openapi.json). Postman can import it directly: **Import**, then paste `http://localhost:4000/api/openapi.json`. An integration test fails if a route exists in the app but is missing from the spec.
 
@@ -223,7 +169,7 @@ A ready-made collection with checks on every request is in [`docs/postman/`](pos
 
 | File | What it is |
 |---|---|
-| `WatchHub.postman_collection.json` | 20 requests covering every endpoint, success and error cases, with 40 checks |
+| `WatchHub.postman_collection.json` | 13 requests covering every endpoint, success and error cases, with 27 checks |
 | `WatchHub-local.postman_environment.json` | `baseUrl` = `http://localhost:4000` |
 | `WatchHub-render.postman_environment.json` | `baseUrl` = `https://venkat-hml3.onrender.com` |
 | `WatchHub-vercel.postman_environment.json` | `baseUrl` = `https://venkat-mocha.vercel.app` |
@@ -237,7 +183,7 @@ No download, terminal or API key needed. Anyone can do this in their own account
    ```
    https://raw.githubusercontent.com/Kirannz/VENKAT/main/docs/postman/WatchHub.postman_collection.json
    ```
-   **WatchHub API** appears under **Collections**, with 5 folders and 20 requests.
+   **WatchHub API** appears under **Collections**, with 4 folders and 13 requests.
 3. **Import the environments:** repeat step 2 with each of these links:
    ```
    https://raw.githubusercontent.com/Kirannz/VENKAT/main/docs/postman/WatchHub-vercel.postman_environment.json
@@ -249,21 +195,25 @@ No download, terminal or API key needed. Anyone can do this in their own account
 ### Run everything
 
 1. In the sidebar, open the **⋯** menu on **WatchHub API** and choose **Run collection**.
-2. Leave every request ticked and keep the default order, because later requests use values saved by earlier ones:
-   - **Register: success** creates a new email each run and saves it as `{{email}}`. The duplicate-email check reuses it.
-   - **Login: demo user** saves `{{token}}`. Every order request sends it as a Bearer token.
-   - **Place order: success** saves `{{orderId}}`. **My orders** checks that the order appears.
-3. Click **Run WatchHub API**. Expect **20 requests and 40 tests passed**.
+2. Leave every request ticked and keep the default order. **Place order: success** saves `{{orderId}}`, and **List orders** checks that the order appears.
+3. Click **Run WatchHub API**. Expect **13 requests and 27 tests passed**.
 
 If the first request times out, Render was asleep. Wait a minute and click **Run Again**.
 
 ### Run one request by hand
 
-1. Open **Auth → Login: demo user (saves token)** and click **Send**. The token is saved automatically.
-2. Open any other request (for example **Orders → Place order: success**) and click **Send**.
-3. See the response in the **Body** tab and the checks in **Test Results**. Edit the request's **Body** to try other values.
+Open any request (for example **Orders → Place order: success**) and click **Send**. See the response in the **Body** tab and the checks in **Test Results**. Edit the request's **Body** to try other values.
 
-If order requests return `401`, open the collection's **Variables** tab. If `token` is empty, send **Login: demo user** again.
+### Getting 404 "Not found"?
+
+The API itself works, so a 404 comes from how the request is set up:
+
+| You see | Cause | Fix |
+|---|---|---|
+| `{"error":"Not found."}` | `/api` appears twice (`baseUrl` set to `…vercel.app/api`) | `baseUrl` must be exactly `https://venkat-mocha.vercel.app`, with no `/api` and no `/` at the end |
+| `The page could not be found` / `NOT_FOUND` | `/api` missing from the path, e.g. `…vercel.app/products` | Paths start with `/api/…` |
+| `{"error":"Not found."}` on place order | Method is GET | Use **POST**, Body → **raw** → **JSON** |
+| `Could not send request` / `{{baseUrl}}` in the URL | No environment selected | Pick **WatchHub vercel** in the top-right dropdown |
 
 ### Upload from the terminal (Postman API)
 
@@ -300,7 +250,7 @@ Collections in **My Workspace** are private. If someone else opens your link, th
 
 - **Each person has their own copy (simplest):** they follow [Postman online](#postman-online-webpostmanco-import-by-link) in their own account.
 - **Everyone works on the same copy:**
-  1. Click **Workspaces → Create Workspace** and choose **Team** (free for up to 3 people) or **Public**.
+  1. Click **Workspaces → Create Workspace** and choose **Team** or **Public**.
   2. Invite the others by email.
   3. On **WatchHub API** and on each environment, open the **⋯** menu, choose **Move**, and pick the new workspace.
   4. The others open that workspace in Postman.
@@ -313,28 +263,21 @@ Click **Import** and drop in all four files from `docs/postman/`, or paste the l
 
 URLs are `{{baseUrl}}` + the path.
 
-| Folder | Request | Method and path | Auth | Body | Expect |
-|---|---|---|---|---|---|
-| Health | Health check | `GET /api/health` | – | – | `200` `{"ok":true}` |
-| Auth | Register: success | `POST /api/auth/register` | – | `{"name":"Postman User","email":"{{email}}","password":"pass123"}` | `201`, `token` |
-| Auth | Register: duplicate email | `POST /api/auth/register` | – | same as above | `409` `already exists` |
-| Auth | Register: short password | `POST /api/auth/register` | – | `{"name":"X","email":"x@example.com","password":"123"}` | `400` `6 characters` |
-| Auth | Login: demo user | `POST /api/auth/login` | – | `{"email":"demo@watchhub.com","password":"123456"}` | `200`, saves `token` |
-| Auth | Login: wrong password | `POST /api/auth/login` | – | `{"email":"demo@watchhub.com","password":"wrong"}` | `401` |
-| Products | List all | `GET /api/products` | – | – | `200`, 12 items |
-| Products | Filter by category | `GET /api/products?category=Smart` | – | – | `200`, all `Smart` |
-| Products | Search | `GET /api/products?q=rose` | – | – | `200`, includes Rose Elegance |
-| Products | Search: no match | `GET /api/products?q=zzzz` | – | – | `200` `[]` |
-| Products | Get by id | `GET /api/products/1` | – | – | `200` Classic Chronograph X1 |
-| Products | Get by id: not found | `GET /api/products/999` | – | – | `404` |
-| Orders | Place order: no token | `POST /api/orders` | – | valid order | `401` |
-| Orders | Place order: bad phone | `POST /api/orders` | Bearer `{{token}}` | `"phone":"123"` | `400` `10-digit` |
-| Orders | Place order: empty cart | `POST /api/orders` | Bearer `{{token}}` | `"items":[]` | `400` `Cart is empty.` |
-| Orders | Place order: success | `POST /api/orders` | Bearer `{{token}}` | `{"items":[{"id":1,"quantity":2,"price":1}],"customer":{…}}` | `201`, `total` `18097` (client price ignored), saves `orderId` |
-| Orders | My orders | `GET /api/orders` | Bearer `{{token}}` | – | `200`, includes `{{orderId}}` |
-| Orders | My orders: no token | `GET /api/orders` | – | – | `401` |
-| Docs and errors | OpenAPI spec | `GET /api/openapi.json` | – | – | `200`, `openapi` `3.0.3` |
-| Docs and errors | Unknown route | `GET /api/nope` | – | – | `404` |
+| Folder | Request | Method and path | Body | Expect |
+|---|---|---|---|---|
+| Health | Health check | `GET /api/health` | – | `200` `{"ok":true}` |
+| Products | List all | `GET /api/products` | – | `200`, 12 items |
+| Products | Filter by category | `GET /api/products?category=Smart` | – | `200`, all `Smart` |
+| Products | Search | `GET /api/products?q=rose` | – | `200`, includes Rose Elegance |
+| Products | Search: no match | `GET /api/products?q=zzzz` | – | `200` `[]` |
+| Products | Get by id | `GET /api/products/1` | – | `200` Classic Chronograph X1 |
+| Products | Get by id: not found | `GET /api/products/999` | – | `404` |
+| Orders | Place order: bad phone | `POST /api/orders` | `"phone":"123"` | `400` `10-digit` |
+| Orders | Place order: empty cart | `POST /api/orders` | `"items":[]` | `400` `Cart is empty.` |
+| Orders | Place order: success | `POST /api/orders` | `{"items":[{"id":1,"quantity":2,"price":1}],"customer":{…}}` | `201`, `total` `18097` (client price ignored), saves `orderId` |
+| Orders | List orders | `GET /api/orders` | – | `200`, includes `{{orderId}}` |
+| Docs and errors | OpenAPI spec | `GET /api/openapi.json` | – | `200`, `openapi` `3.0.3` |
+| Docs and errors | Unknown route | `GET /api/nope` | – | `404` |
 
 The valid `customer` body is:
 ```json
@@ -361,8 +304,8 @@ The Selenium tests are in [`tests/e2e/`](../tests/e2e/) and drive a real Chrome 
 
 | File | What it tests |
 |---|---|
-| `api.e2e.test.js` | **Every API endpoint** (21 tests). Each request is a `fetch` run inside the browser page, so it takes the same path as a real user's browser. On Vercel that includes the `/api` forwarding to Render. |
-| `shop.e2e.test.js` | **User flows in the UI** (14 tests): login, register, browse, search, cart, checkout, logout. |
+| `api.e2e.test.js` | **Every API endpoint** (14 tests). Each request is a `fetch` run inside the browser page, so it takes the same path as a real user's browser. On Vercel that includes the `/api` forwarding to Render. |
+| `shop.e2e.test.js` | **User flows in the UI** (10 tests): open the shop, browse, filter, search, product details, cart, checkout. |
 | `setup.js` | Shared setup: starts the local server or uses `BASE_URL`, and opens Chrome. |
 
 ### Run
@@ -375,26 +318,24 @@ HEADLESS=0 npm run test:e2e                                                   # 
 node --test --test-name-pattern="POST /api/orders" tests/e2e/api.e2e.test.js  # one endpoint only (local)
 ```
 
-Live runs wait up to 60 seconds per step in case Render is waking up. They create real accounts (`selenium<timestamp>@example.com`) and orders on the server, which disappear when Render restarts.
+Live runs wait up to 60 seconds per step in case Render is waking up. They create real orders on the server, which disappear when Render restarts.
 
 ### Endpoint → Selenium tests
 
 | Endpoint | API tests (`api.e2e.test.js`) | UI tests that call it (`shop.e2e.test.js`) |
 |---|---|---|
 | `GET /api/health` | 200 `{ok:true}` | – (used to wait until the server is up) |
-| `POST /api/auth/register` | 201 with token · 409 duplicate · 400 short password | registers a new account · rejects a short password |
-| `POST /api/auth/login` | 200, no password in response · 401 wrong password | logs in with the demo account · wrong-password error · session kept after refresh |
-| `GET /api/products` | 12 watches · category filter · search · `[]` for no match | lists 12 watches · nav-bar category filter · search · no-results message |
+| `GET /api/products` | 12 watches · category filter · search · `[]` for no match | opens straight into the shop · lists 12 watches · nav-bar category filter · search · no-results message |
 | `GET /api/products/:id` | 200 existing · 404 unknown | – (the product popup reuses the list data) |
-| `POST /api/orders` | 401 no token · 400 bad phone · 400 empty cart · 201 with server-side prices | validation error shown, then the order is placed |
-| `GET /api/orders` | 200 includes the new order · 401 no token | – |
+| `POST /api/orders` | 400 bad phone · 400 empty cart · 201 with server-side prices | validation error shown, then the order is placed |
+| `GET /api/orders` | 200 includes the new order | – |
 | Unknown `/api/*` | 404 JSON | – |
 | `GET /api/openapi.json` | 200, OpenAPI 3.0.3 | – |
 | `GET /api/docs` | Swagger UI page lists every endpoint | – |
 
 ### Adding a Selenium API test
 
-In `api.e2e.test.js`, use the `call(path, { method, body, token })` helper. It runs `fetch` in the browser and returns `{ status, data }`:
+In `api.e2e.test.js`, use the `call(path, { method, body })` helper. It runs `fetch` in the browser and returns `{ status, data }`:
 
 ```js
 it("GET /api/products/2 returns Royal Silver Classic", async () => {
@@ -406,7 +347,7 @@ it("GET /api/products/2 returns Royal Silver Classic", async () => {
 
 ## Automated integration tests
 
-Unlike Selenium and Postman, this suite needs no browser and no running server. Every case above is checked in [`tests/integration/api.test.js`](../tests/integration/api.test.js). The suite starts the real Express app on a random port and calls it over HTTP, so no server needs to be running:
+Unlike Selenium and Postman, this suite needs no browser and no running server. [`tests/integration/api.test.js`](../tests/integration/api.test.js) starts the real Express app on a random port and calls it over HTTP:
 
 ```bash
 npm run test:integration
@@ -414,8 +355,9 @@ npm run test:integration
 
 | Test group | Covers |
 |---|---|
-| auth API | Demo login, password never returned, wrong password 401, register then login (case-insensitive email), duplicate 409, invalid 400 |
 | products API | List all 12, filter by category, search, get by id, unknown id 404, unknown route 404 |
-| orders API | No token 401, invalid phone 400, successful order with server-side pricing, order listed afterwards, users only see their own orders |
+| orders API | No login needed, invalid phone 400, successful order with server-side pricing, order listed afterwards |
+| swagger docs | Spec and UI served, every route documented |
+| health | `{ok:true}` |
 
-To add a case, copy an `it(...)` block in that file and use the `call(path, { body, token })` helper.
+To add a case, copy an `it(...)` block in that file and use the `call(path, { body })` helper.

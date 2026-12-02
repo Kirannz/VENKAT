@@ -18,80 +18,10 @@ const save = (key, value) => {
 };
 
 export default function App() {
-    const [session, setSession] = useState(() => load("watchhubSession", null));
-    const login = s => { save("watchhubSession", s); setSession(s); };
-    const logout = () => { save("watchhubSession", null); setSession(null); };
-    return session ? <Shop session={session} onLogout={logout} /> : <AuthPage onLogin={login} />;
+    return <Shop />;
 }
 
-function AuthPage({ onLogin }) {
-    const [mode, setMode] = useState("login");
-    const [error, setError] = useState("");
-    const [busy, setBusy] = useState(false);
-    const isLogin = mode === "login";
-
-    async function submit(event) {
-        event.preventDefault();
-        const f = Object.fromEntries(new FormData(event.currentTarget));
-        setError("");
-        setBusy(true);
-        try {
-            onLogin(isLogin ? await api.login(f.email, f.password) : await api.register(f.name, f.email, f.password));
-        } catch (err) {
-            setError(err.message);
-            setBusy(false);
-        }
-    }
-
-    const switchMode = () => { setMode(isLogin ? "register" : "login"); setError(""); };
-
-    return (
-        <section id={isLogin ? "loginPage" : "registerPage"} className="login-page">
-            <div className={"login-image" + (isLogin ? "" : " register-image")}>
-                <div className="login-overlay">
-                    <h1>{isLogin ? "WATCHHUB" : "JOIN WATCHHUB"}</h1>
-                    <p>{isLogin ? "TIMELESS STYLE. PERFECT TIME." : "DISCOVER YOUR PERFECT TIMEPIECE"}</p>
-                </div>
-            </div>
-            <div className="login-container">
-                <div className="login-card">
-                    <div className="brand-logo">WATCH<span>HUB</span></div>
-                    <h2>{isLogin ? "Welcome Back" : "Create Account"}</h2>
-                    <p className="login-subtitle">
-                        {isLogin ? "Login to explore our premium watch collection" : "Become a member of WatchHub"}
-                    </p>
-                    <form id={isLogin ? "loginForm" : "registerForm"} onSubmit={submit} key={mode}>
-                        {!isLogin && (<>
-                            <label htmlFor="registerName">Full Name</label>
-                            <input id="registerName" name="name" placeholder="Enter your name" required />
-                        </>)}
-                        <label htmlFor={mode + "Email"}>Email Address</label>
-                        <input type="email" id={mode + "Email"} name="email" placeholder="Enter your email" required />
-                        <label htmlFor={mode + "Password"}>Password</label>
-                        <input type="password" id={mode + "Password"} name="password" placeholder="Enter your password" required />
-                        <div id={mode + "Error"} className="error" role="alert">{error}</div>
-                        <button type="submit" id={mode + "Button"} className="gold-button" disabled={busy}>
-                            {isLogin ? "LOGIN" : "CREATE ACCOUNT"}
-                        </button>
-                    </form>
-                    {isLogin && (
-                        <div className="demo-box">
-                            <strong>Demo Login</strong><br />Email: demo@watchhub.com<br />Password: 123456
-                        </div>
-                    )}
-                    <p className="account-text">
-                        {isLogin ? "Don't have an account? " : "Already have an account? "}
-                        <button id={isLogin ? "showRegister" : "showLogin"} onClick={switchMode}>
-                            {isLogin ? "Create Account" : "Login"}
-                        </button>
-                    </p>
-                </div>
-            </div>
-        </section>
-    );
-}
-
-function Shop({ session, onLogout }) {
+function Shop() {
     const [products, setProducts] = useState([]);
     const [category, setCategory] = useState("all");
     const [search, setSearch] = useState("");
@@ -147,8 +77,6 @@ function Shop({ session, onLogout }) {
                     <button id="cartButton" className="cart-button" aria-label="Open cart" onClick={() => setPanel("cart")}>
                         🛒 <span id="cartCount">{itemCount(cart)}</span>
                     </button>
-                    <span id="userName" className="user-name">Hi, {session.user.name}</span>
-                    <button id="logoutButton" className="logout-button" onClick={onLogout}>Logout</button>
                 </div>
             </nav>
 
@@ -236,7 +164,7 @@ function Shop({ session, onLogout }) {
                 <ProductModal product={panel.product} onClose={() => setPanel(null)} onAdd={p => { add(p); setPanel(null); }} />
             )}
             {panel === "checkout" && (
-                <Checkout cart={cart} token={session.token} onClose={() => setPanel(null)} onPlaced={orderPlaced} onUnauthorized={onLogout} />
+                <Checkout cart={cart} onClose={() => setPanel(null)} onPlaced={orderPlaced} />
             )}
             {panel?.orderId && (
                 <Overlay id="successOverlay" onClose={() => setPanel(null)}>
@@ -338,7 +266,7 @@ function ProductModal({ product: p, onClose, onAdd }) {
     );
 }
 
-function Checkout({ cart, token, onClose, onPlaced, onUnauthorized }) {
+function Checkout({ cart, onClose, onPlaced }) {
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
 
@@ -348,10 +276,9 @@ function Checkout({ cart, token, onClose, onPlaced, onUnauthorized }) {
         setBusy(true);
         try {
             const customer = Object.fromEntries(new FormData(event.currentTarget));
-            const order = await api.placeOrder(token, cart.map(({ id, quantity }) => ({ id, quantity })), customer);
+            const order = await api.placeOrder(cart.map(({ id, quantity }) => ({ id, quantity })), customer);
             onPlaced(order.orderId);
         } catch (err) {
-            if (err.status === 401) return onUnauthorized();
             setError(err.message);
             setBusy(false);
         }

@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-    DELIVERY_FEE, filterProducts, hashPassword, priceOrder, validateCustomer, validateRegistration, verifyPassword,
+    DELIVERY_FEE, filterProducts, priceOrder, validateCustomer,
 } from "../../backend/src/lib.js";
 
 const products = [
@@ -13,20 +13,6 @@ const products = [
 const customer = {
     name: "Asha", phone: "9876543210", address: "12 MG Road", city: "Bengaluru", pincode: "560001", payment: "UPI",
 };
-
-describe("password hashing", () => {
-    it("verifies the right password and rejects a wrong one", () => {
-        const stored = hashPassword("secret1");
-        assert.ok(verifyPassword("secret1", stored));
-        assert.equal(verifyPassword("secret2", stored), false);
-    });
-
-    it("never stores the plain password and salts every hash", () => {
-        const a = hashPassword("secret1");
-        assert.ok(!a.includes("secret1"));
-        assert.notEqual(a, hashPassword("secret1"));
-    });
-});
 
 describe("filterProducts", () => {
     it("returns everything for 'all' or no filter", () => {
@@ -47,21 +33,6 @@ describe("filterProducts", () => {
     it("combines category and search", () => {
         assert.deepEqual(filterProducts(products, { category: "Men", q: "luna" }), []);
     });
-});
-
-describe("validateRegistration", () => {
-    it("accepts valid input", () => {
-        assert.equal(validateRegistration({ name: "Asha", email: "a@b.co", password: "123456" }), null);
-    });
-
-    for (const [label, input] of [
-        ["missing name", { name: " ", email: "a@b.co", password: "123456" }],
-        ["bad email", { name: "Asha", email: "not-an-email", password: "123456" }],
-        ["short password", { name: "Asha", email: "a@b.co", password: "12345" }],
-        ["empty body", undefined],
-    ]) {
-        it(`rejects ${label}`, () => assert.ok(validateRegistration(input)));
-    }
 });
 
 describe("validateCustomer", () => {

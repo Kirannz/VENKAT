@@ -1,16 +1,5 @@
-import crypto from "node:crypto";
-
 export const DELIVERY_FEE = 99;
 export const PAYMENT_METHODS = ["Cash on Delivery", "Credit / Debit Card", "UPI"];
-
-export function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
-    return `${salt}:${crypto.scryptSync(password, salt, 64).toString("hex")}`;
-}
-
-export function verifyPassword(password, stored) {
-    const [salt, hash] = stored.split(":");
-    return crypto.timingSafeEqual(Buffer.from(hash, "hex"), crypto.scryptSync(password, salt, 64));
-}
 
 export function filterProducts(products, { category, q } = {}) {
     const term = (q || "").trim().toLowerCase();
@@ -21,13 +10,6 @@ export function filterProducts(products, { category, q } = {}) {
 }
 
 // Each validator returns an error message, or null when the input is valid.
-
-export function validateRegistration({ name, email, password } = {}) {
-    if (!name?.trim()) return "Name is required.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || "")) return "A valid email is required.";
-    if (typeof password !== "string" || password.length < 6) return "Password must contain at least 6 characters.";
-    return null;
-}
 
 export function validateCustomer(c = {}) {
     if (!c.name?.trim()) return "Please enter your full name.";

@@ -1,21 +1,13 @@
 {
   "info": {
     "name": "WatchHub API",
-    "description": "Every WatchHub endpoint with checks. Set the `baseUrl` collection variable (local, Render or Vercel), then run the whole collection in order with the Collection Runner. Login saves `token`; order requests use it.",
+    "description": "Every WatchHub endpoint with checks. Set the `baseUrl` collection variable (local, Render or Vercel), then run the whole collection in order with the Collection Runner.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:4000"
-    },
-    {
-      "key": "token",
-      "value": ""
-    },
-    {
-      "key": "email",
-      "value": ""
     },
     {
       "key": "orderId",
@@ -53,232 +45,6 @@
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"ok\", () => pm.expect(pm.response.json().ok).to.eql(true));"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Auth",
-      "item": [
-        {
-          "name": "Register: success",
-          "request": {
-            "method": "POST",
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"{{email}}\",\n  \"password\": \"pass123\"\n}"
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
-                  "pm.test(\"token returned\", () => pm.expect(pm.response.json().token).to.be.a(\"string\"));"
-                ]
-              }
-            },
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.collectionVariables.set(\"email\", \"postman\" + Date.now() + \"@example.com\");"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Register: duplicate email",
-          "request": {
-            "method": "POST",
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"{{email}}\",\n  \"password\": \"pass123\"\n}"
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"error message\", () => pm.expect(pm.response.json().error).to.include(\"already exists\"));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Register: short password",
-          "request": {
-            "method": "POST",
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"X\",\n  \"email\": \"x@example.com\",\n  \"password\": \"123\"\n}"
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"error message\", () => pm.expect(pm.response.json().error).to.include(\"6 characters\"));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login: demo user (saves token)",
-          "request": {
-            "method": "POST",
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"demo@watchhub.com\",\n  \"password\": \"123456\"\n}"
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"no password returned\", () => pm.expect(body.user).to.eql({ name: \"Demo User\", email: \"demo@watchhub.com\" }));",
-                  "pm.collectionVariables.set(\"token\", body.token);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login: wrong password",
-          "request": {
-            "method": "POST",
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"demo@watchhub.com\",\n  \"password\": \"wrong\"\n}"
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
-                  "pm.test(\"error message\", () => pm.expect(pm.response.json().error).to.include(\"Invalid email or password.\"));"
                 ]
               }
             }
@@ -507,47 +273,6 @@
       "name": "Orders",
       "item": [
         {
-          "name": "Place order: no token",
-          "request": {
-            "method": "POST",
-            "url": {
-              "raw": "{{baseUrl}}/api/orders",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "orders"
-              ]
-            },
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"quantity\": 1\n    }\n  ],\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"phone\": \"9876543210\",\n    \"address\": \"12 MG Road\",\n    \"city\": \"Bengaluru\",\n    \"pincode\": \"560001\",\n    \"payment\": \"UPI\"\n  }\n}"
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
-                  "pm.test(\"error message\", () => pm.expect(pm.response.json().error).to.include(\"log in\"));"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Place order: bad phone",
           "request": {
             "method": "POST",
@@ -572,14 +297,7 @@
               "raw": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"quantity\": 1\n    }\n  ],\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"phone\": \"123\",\n    \"address\": \"12 MG Road\",\n    \"city\": \"Bengaluru\",\n    \"pincode\": \"560001\",\n    \"payment\": \"UPI\"\n  }\n}"
             },
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "event": [
@@ -620,14 +338,7 @@
               "raw": "{\n  \"items\": [],\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"phone\": \"9876543210\",\n    \"address\": \"12 MG Road\",\n    \"city\": \"Bengaluru\",\n    \"pincode\": \"560001\",\n    \"payment\": \"UPI\"\n  }\n}"
             },
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "event": [
@@ -668,14 +379,7 @@
               "raw": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"quantity\": 2,\n      \"price\": 1\n    }\n  ],\n  \"customer\": {\n    \"name\": \"Asha Rao\",\n    \"phone\": \"9876543210\",\n    \"address\": \"12 MG Road\",\n    \"city\": \"Bengaluru\",\n    \"pincode\": \"560001\",\n    \"payment\": \"UPI\"\n  }\n}"
             },
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             }
           },
           "event": [
@@ -695,46 +399,7 @@
           ]
         },
         {
-          "name": "My orders",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/orders",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "orders"
-              ]
-            },
-            "header": [],
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"contains the new order\", () => pm.expect(pm.response.json().map(o => o.orderId)).to.include(pm.collectionVariables.get(\"orderId\")));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "My orders: no token",
+          "name": "List orders",
           "request": {
             "method": "GET",
             "url": {
@@ -758,7 +423,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"contains the new order\", () => pm.expect(pm.response.json().map(o => o.orderId)).to.include(pm.collectionVariables.get(\"orderId\")));"
                 ]
               }
             }

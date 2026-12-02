@@ -3,7 +3,7 @@
   "info": {
     "title": "WatchHub API",
     "version": "1.0.0",
-    "description": "Auth, products and orders for the WatchHub store.\n\nDemo login: `demo@watchhub.com` / `123456`. Call **POST /auth/login**, copy the `token`, then click **Authorize** to use the order endpoints.\n\nData is kept in memory and resets when the server restarts."
+    "description": "Products and orders for the WatchHub store. No login needed.\n\nData is kept in memory and resets when the server restarts."
   },
   "servers": [
     {
@@ -11,9 +11,6 @@
     }
   ],
   "tags": [
-    {
-      "name": "Auth"
-    },
     {
       "name": "Products"
     },
@@ -38,95 +35,6 @@
               "application/json": {
                 "example": {
                   "ok": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/register": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "summary": "Create an account and log in",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Account created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Session"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "409": {
-            "description": "Email already registered",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": "An account with this email already exists."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/login": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "summary": "Log in and get a token",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Logged in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Session"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Wrong email or password",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": "Invalid email or password."
                 }
               }
             }
@@ -234,11 +142,6 @@
         ],
         "summary": "Place an order",
         "description": "Prices come from the catalog; any price sent by the client is ignored. Delivery is a flat ₹99.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -262,9 +165,6 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
           }
         }
       },
@@ -272,15 +172,10 @@
         "tags": [
           "Orders"
         ],
-        "summary": "List the logged-in user's orders",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+        "summary": "List all orders",
         "responses": {
           "200": {
-            "description": "This user's orders only",
+            "description": "Every order placed since the server started",
             "content": {
               "application/json": {
                 "schema": {
@@ -291,22 +186,12 @@
                 }
               }
             }
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
           }
         }
       }
     }
   },
   "components": {
-    "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Token from /auth/login or /auth/register"
-      }
-    },
     "responses": {
       "BadRequest": {
         "description": "Validation failed",
@@ -317,19 +202,6 @@
             },
             "example": {
               "error": "Please enter a valid 10-digit phone number."
-            }
-          }
-        }
-      },
-      "Unauthorized": {
-        "description": "Missing, invalid or expired token",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Error"
-            },
-            "example": {
-              "error": "Please log in again."
             }
           }
         }
@@ -344,73 +216,6 @@
         "properties": {
           "error": {
             "type": "string"
-          }
-        }
-      },
-      "RegisterRequest": {
-        "type": "object",
-        "required": [
-          "name",
-          "email",
-          "password"
-        ],
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Asha"
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "example": "asha@example.com"
-          },
-          "password": {
-            "type": "string",
-            "minLength": 6,
-            "example": "pass123"
-          }
-        }
-      },
-      "LoginRequest": {
-        "type": "object",
-        "required": [
-          "email",
-          "password"
-        ],
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "example": "demo@watchhub.com"
-          },
-          "password": {
-            "type": "string",
-            "example": "123456"
-          }
-        }
-      },
-      "User": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Demo User"
-          },
-          "email": {
-            "type": "string",
-            "example": "demo@watchhub.com"
-          }
-        }
-      },
-      "Session": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "example": "17003baddfe8dd05671930a2a8676cc6a72d5b6dd78ca4db"
-          },
-          "user": {
-            "$ref": "#/components/schemas/User"
           }
         }
       },
@@ -545,10 +350,6 @@
           "orderId": {
             "type": "string",
             "example": "WH1AB89DDD"
-          },
-          "email": {
-            "type": "string",
-            "example": "demo@watchhub.com"
           },
           "customer": {
             "$ref": "#/components/schemas/Customer"
