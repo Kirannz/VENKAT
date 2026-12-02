@@ -15,8 +15,16 @@ before(async () => {
 after(() => app?.stop());
 
 beforeEach(async () => {
-    await driver.get(URL);
-    await driver.executeScript("localStorage.clear()");
+    // A network blip on live runs can leave Chrome on its error page, where localStorage is blocked: reload until the app loads.
+    await driver.wait(async () => {
+        try {
+            await driver.get(URL);
+            await driver.executeScript("localStorage.clear()");
+            return true;
+        } catch {
+            return false;
+        }
+    }, TIMEOUT, "the app never loaded");
     await driver.navigate().refresh();
 });
 
